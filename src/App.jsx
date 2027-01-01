@@ -481,9 +481,61 @@ export default function App() {
           hasAnalysis={hasWorkspaceData}
         />
 
+        {/* Shimmering Grey Skeleton Placeholder while Analysing */}
+        {isAnalyzing && (
+          <div className="analysis-skeleton" aria-busy="true" aria-label="Analysing request">
+            <div className="tabs-bar">
+              {TABS.map((tab) => (
+                <span key={tab.id} className="skeleton-tab" />
+              ))}
+            </div>
+
+            <div className="split-grid">
+              <section className="card">
+                <div className="section-header">
+                  <div style={{ width: "100%" }}>
+                    <div className="skeleton-line short" style={{ height: "18px" }} />
+                    <div className="skeleton-line medium" />
+                  </div>
+                </div>
+                <div className="source-box">
+                  <div className="skeleton-line full" />
+                  <div className="skeleton-line wide" />
+                  <div className="skeleton-line medium" />
+                  <div className="skeleton-line full" />
+                  <div className="skeleton-line short" />
+                  <div className="skeleton-line wide" />
+                  <div className="skeleton-line medium" />
+                </div>
+              </section>
+
+              <section className="card">
+                <div className="section-header">
+                  <div style={{ width: "100%" }}>
+                    <div className="skeleton-line short" style={{ height: "18px" }} />
+                    <div className="skeleton-line medium" />
+                  </div>
+                </div>
+                <div className="points-column">
+                  {[1, 2, 3].map((idx) => (
+                    <div key={idx} className="skeleton-card">
+                      <div className="skeleton-header-row">
+                        <span className="skeleton-pill" />
+                        <span className="skeleton-pill" style={{ width: "68px" }} />
+                      </div>
+                      <div className="skeleton-line wide" />
+                      <div className="skeleton-line medium" style={{ marginBottom: 0 }} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </div>
+        )}
+
         {/* Workspace Navigation & Screens 2–6, 8 */}
-        {hasWorkspaceData && (
-          <>
+        {!isAnalyzing && hasWorkspaceData && (
+          <div className="analysis-reveal">
             <nav className="tabs-bar" aria-label="Workspace views">
               {TABS.map((tab) => (
                 <button
@@ -557,7 +609,7 @@ export default function App() {
                 onRunDeliveryCheck={handleRunDeliveryCheck}
               />
             )}
-          </>
+          </div>
         )}
       </main>
 

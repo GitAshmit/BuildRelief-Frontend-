@@ -111,7 +111,7 @@ export function syncBriefFromPoints(points, answers, existingBrief) {
       const lines = confirmedPoints.map((pt) => {
         const ans = safeAnswers[pt.id];
         if (ans && ans.trim()) {
-          return `${pt.statement} — Client answer: ${ans.trim()}`;
+          return `Client answer: ${ans.trim()}`;
         }
         return pt.statement;
       });

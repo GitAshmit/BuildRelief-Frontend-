@@ -194,7 +194,9 @@ export default function ProjectsDrawer({
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
-                          onClick={() => onDeleteProject(proj.id)}
+                          onClick={() => {
+                            if (window.confirm(`Delete "${proj.title}"?`)) onDeleteProject(proj.id);
+                          }}
                           disabled={isLoadingProjects}
                         >
                           Delete

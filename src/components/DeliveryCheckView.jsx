@@ -2,13 +2,17 @@ import React, { useState } from "react";
 
 const STATUS_OPTIONS = ["Shown", "Not shown", "Client to decide"];
 
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
-    reader.readAsDataURL(file);
-  });
+async function shrinkImage(file) {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85);
 }
 
 export default function DeliveryCheckView({
@@ -78,7 +82,7 @@ export default function DeliveryCheckView({
     }
 
     try {
-      const dataUrls = await Promise.all(chosen.map(readFileAsDataUrl));
+      const dataUrls = await Promise.all(chosen.map(shrinkImage));
       onChangeDelivery({
         ...delivery,
         images: [...images, ...dataUrls].slice(0, 3)

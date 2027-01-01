@@ -120,7 +120,7 @@ export default function App() {
       answers,
       brief,
       checklist,
-      delivery
+      delivery: { ...delivery, images: [] }
     };
   }
 
@@ -138,6 +138,8 @@ export default function App() {
       const nextChecklist = buildInitialChecklist(nextPoints);
       const nextBrief = syncBriefFromPoints(nextPoints, {}, null);
 
+      setCurrentProjectId(null);
+      setCurrentProjectTitle("");
       setPoints(nextPoints);
       setQuestions(nextQuestions);
       setLoopholes([]);
@@ -145,7 +147,7 @@ export default function App() {
       setChecklist(nextChecklist);
       setBrief(nextBrief);
       setDelivery({
-        items: nextChecklist.map((c) => c.text),
+        items: [],
         notes: "",
         images: [],
         results: []
@@ -182,7 +184,9 @@ export default function App() {
       const doneWhenLine = res?.done_when || `${point.area}: ${answerText}`;
 
       const updatedPoints = points.map((p) =>
-        p.id === point.id ? { ...p, label: "Confirmed" } : p
+        p.id === point.id
+          ? { ...p, label: "Confirmed", statement: `${p.area}: ${answerText}` }
+          : p
       );
       const updatedAnswers = {
         ...answers,
@@ -203,6 +207,9 @@ export default function App() {
         brief
       );
 
+      setQuestions((prev) =>
+        prev.map((q) => (q.point_id === point.id ? { ...q, selected: false } : q))
+      );
       setPoints(updatedPoints);
       setAnswers(updatedAnswers);
       setChecklist(updatedChecklist);
@@ -219,8 +226,12 @@ export default function App() {
       ...answers,
       [pointId]: nextAnswer
     };
+    const updatedPoints = points.map((p) =>
+      p.id === pointId ? { ...p, statement: `${p.area}: ${nextAnswer}` } : p
+    );
+    setPoints(updatedPoints);
     setAnswers(updatedAnswers);
-    setBrief(syncBriefFromPoints(points, updatedAnswers, brief));
+    setBrief(syncBriefFromPoints(updatedPoints, updatedAnswers, brief));
   }
 
   function handleEditChecklistItem(itemId, nextText) {
